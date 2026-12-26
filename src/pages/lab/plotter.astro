@@ -1,0 +1,84 @@
+---
+import OrbitPrint from "../../components/OrbitPrint.astro";
+import StudioLayout from "../../layouts/StudioLayout.astro";
+import { url } from "../../utils/url-utils";
+import { orbitDefaults } from "../../utils/orbit";
+const fields = [
+	{ key: "x", title: "横向频率", min: 1, max: 9 },
+	{ key: "y", title: "纵向频率", min: 1, max: 9 },
+	{ key: "phase", title: "起始相位", min: 0, max: 360 },
+	{ key: "count", title: "线条数量", min: 1, max: 60 },
+] as const;
+---
+<StudioLayout title="轨迹绘图仪" description="调整李萨如曲线的频率和相位，导出循环动画或单帧 SVG。">
+	<div class="wrap plot-shell" data-orbit-panel>
+		<a class="meta" href={url("/lab/")}>← 实验室</a>
+		<h1>轨迹绘图仪</h1>
+		<div class="bench">
+			<div class="player">
+				<div class="print"><OrbitPrint interactive /></div>
+				<div class="transport">
+					<button type="button" data-toggle aria-label="暂停动画">
+						<svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor" aria-hidden="true">
+							<path class="pause" d="M4 3h4v14H4zm8 0h4v14h-4z"/>
+							<path class="play" d="M5 2l13 8-13 8z"/>
+						</svg>
+					</button>
+					<input data-time type="range" min="0" max="100" step="0.01" value="0" aria-label="动画进度，拖动时暂停" title="拖动以定格画面" />
+					<select data-speed aria-label="播放速度" title="播放速度">
+						<option value="0.5">0.5×</option>
+						<option value="1" selected>1×</option>
+						<option value="2">2×</option>
+					</select>
+				</div>
+			</div>
+			<form>
+				<div class="head"><h2>曲线参数</h2><button type="reset">重置</button></div>
+				{fields.map(f => <label>
+					<span>{f.title}<output for={f.key}>{orbitDefaults[f.key]}</output></span>
+					<input type="range" id={f.key} min={f.min} max={f.max} value={orbitDefaults[f.key]} />
+				</label>)}
+				<div class="actions">
+					<button class="button primary" type="button" id="export-loop">导出动画 ↓</button>
+					<button class="button" type="button" id="export">保存当前帧</button>
+				</div>
+				<p>两种格式均为 SVG。拖动时间轴可定格画面。</p>
+			</form>
+		</div>
+		<a class="more" href={url("/projects/plotter/")}>曲线是怎么画出来的？ →</a>
+	</div>
+</StudioLayout>
+
+<style>
+	.plot-shell { padding-block: 36px 66px; }
+	.plot-shell h1 { font-size: clamp(30px,4vw,48px); line-height: 1.4; margin: 10px 0 24px; }
+	.bench { display: grid; grid-template-columns: minmax(0, 1fr) minmax(275px, 29%); gap: 6%; align-items: center; margin-bottom: 24px; }
+	.player { background: #160f21; border-radius: 15px; overflow: hidden; }
+	.print { aspect-ratio: 360/244; }
+	.transport { display: flex; gap: 16px; align-items: center; padding: 12px 20px; background: #ffffff06; border-top: 1px solid var(--line); }
+	.transport button { display: grid; place-items: center; background: var(--mint); color: var(--ground); border: 0; border-radius: 50%; width: 36px; height: 36px; flex: none; }
+	.play, [data-paused] .pause { display: none; }
+	[data-paused] .play { display: block; }
+	select { padding: 6px 8px; border-radius: 7px; border: 1px solid var(--line); background: #221b2d; color: var(--ink); font: 14px var(--mono); cursor: pointer; }
+	form { display: grid; gap: 18px; }
+	.head, label span { display: flex; align-items: baseline; justify-content: space-between; }
+	.head { padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+	.head h2 { font-size: 18px; font-weight: 600; }
+	.head button { border: none; background: none; font-size: 14px; color: var(--copy); }
+	.head button:hover { color: var(--mint); }
+	label output { color: var(--mint); font: 16px var(--mono); }
+	input { display: block; width: 100%; min-width: 0; margin: 6px 0 0; accent-color: var(--mint); cursor: pointer; }
+	[data-time] { margin: 0; height: 26px; appearance: none; background: linear-gradient(to right,var(--mint) var(--progress,0%), #ffffff35 var(--progress,0%)) center/100% 3px no-repeat; }
+	[data-time]::-webkit-slider-thumb { appearance: none; height: 12px; width: 12px; border-radius: 50%; background: var(--mint); }
+	[data-time]::-moz-range-thumb { height: 12px; width: 12px; border-radius: 50%; background: var(--mint); border: 0; }
+	.actions { margin-top: 8px; gap: 10px; }
+	.actions button { flex: 1; padding-inline: 9px; white-space: nowrap; }
+	form p { font-size: 12px; color: var(--quiet); }
+	@media(max-width:760px) {
+		.bench { display: flex; flex-direction: column; gap: 24px; align-items: stretch; }
+		.plot-shell { padding-block: 22px 40px; }
+		.plot-shell h1 { margin-bottom: 16px; }
+		.transport { padding: 10px 14px; gap: 12px; }
+		form { gap: 13px; }
+	}
+</style>

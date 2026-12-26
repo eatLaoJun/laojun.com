@@ -1,0 +1,31 @@
+---
+import type { Project } from "../data/projects";
+import OrbitPrint from "./OrbitPrint.astro";
+import { url } from "../utils/url-utils";
+import portrait from "../assets/images/ronaldo-avatar.webp";
+interface Props { id: Project["id"] }
+const { id } = Astro.props;
+---
+<div class:list={["cover", id]} aria-hidden="true">
+	{ id === "room" && <img class="model" src={url("/room-print.svg")} loading="lazy" alt="" /> }
+	{ id === "plotter" && <OrbitPrint /> }
+	{ id === "journal" && <div class="magazine">
+		<div class="mag-head"><strong>LJ.</strong><span>THE JOURNAL &nbsp; / &nbsp; VOL. 01</span></div>
+		<img src={portrait.src} loading="lazy" alt="" />
+		<div class="mast">LAOJUN</div>
+		<div class="sub">TECH &amp; LIFE &nbsp; / &nbsp; NOTES</div>
+	</div> }
+</div>
+<style>
+	.cover { aspect-ratio: 1.64; border-radius: 13px; overflow: hidden; position: relative; container-type: inline-size; }
+	.room { background: radial-gradient(ellipse at 45% 65%,#c2dcd1,#92b2ac); }
+	.model { height: 100%; width: 100%; object-fit: contain; }
+	.plotter { background: #160f21; }
+	.journal { background: repeating-linear-gradient(130deg,transparent 0 16px,#99c8ff13 17px,transparent 18px 24px),linear-gradient(130deg,#789ae5,#294a8f); }
+	.magazine { background: #091123; position: absolute; inset: 12% 9% -10%; transform: rotate(-5deg); overflow: hidden; padding: 4cqw; box-shadow: 0 2cqw 8cqw #0006; }
+	.mag-head { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #ffffff49; font: 2.1cqw/1.1 var(--mono); padding-bottom: 2.5cqw; color: #a6c7ff; }
+	.mag-head strong { font: italic 900 5cqw/1 "Barlow Condensed"; }
+	.magazine img { position: absolute; right: 0; bottom: 0; width: 56%; height: 80%; object-fit: cover; mask-image: linear-gradient(90deg,transparent,black 50%); }
+	.mast { position: relative; font: italic 900 17cqw/1 "Barlow Condensed"; margin-top: 8cqw; color: white; letter-spacing: -.04em; }
+	.sub { position: relative; color: #adccff; font: 2.3cqw/2 var(--mono); }
+</style>

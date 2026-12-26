@@ -1,307 +1,97 @@
 ---
+import { Icon } from "astro-icon/components";
+import HomeStage from "../components/HomeStage.astro";
+import ProjectGrid from "../components/ProjectGrid.astro";
+import StudioLayout from "../layouts/StudioLayout.astro";
 import { siteConfig } from "../config";
-import { url } from "../utils/url-utils";
+import { getSortedPostsList } from "../utils/content-utils";
+import { getPostUrlBySlug, url } from "../utils/url-utils";
 
-const description = "写技术笔记，做 Agent 和有趣的实验。";
-const year = new Date().getFullYear();
-const links = [
-	{ label: "博客", href: url("/blog/"), icon: "M5 4h14v16H5zM8 8h8m-8 4h8m-8 4h5" },
-	{ label: "归档", href: url("/archive/"), icon: "M4 8h16V4H4zm2 0v12h12V8m-8 4h4" },
-	{ label: "关于", href: url("/about/"), icon: "M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM5 20a7 7 0 0 1 14 0" },
-	{ label: "GitHub", href: "https://github.com/eatLaoJun", icon: "m8 7-5 5 5 5m8-10 5 5-5 5m-3-13-2 16" },
-	{ label: "Agent", href: url("/agent/"), icon: "M5 9h14v10H5zM12 9V5m-2 0h4M9 13v2m6-2v2M3 13h2m14 0h2" },
-];
+const posts = (await getSortedPostsList()).slice(0, 3);
+const stamp = new Intl.DateTimeFormat("zh-CN", {
+	timeZone: "Asia/Shanghai", year: "numeric", month: "2-digit", day: "2-digit",
+});
 ---
-<!doctype html>
-<html lang="zh-CN">
-	<head>
-		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-		<meta name="theme-color" content="#061013" />
-		<meta name="description" content={description} />
-		<link rel="icon" href={url("/favicon/favicon-dark-32.png")} />
-		<title>{siteConfig.title} | Notes &amp; Experiments</title>
-	</head>
-	<body class="portal">
-		<canvas class="ink" data-ink aria-hidden="true"></canvas>
-		<main class="stage" data-ink-surface aria-labelledby="home-title">
-			<div class="intro">
-				<p class="kicker"><span aria-hidden="true"></span> NOTES / EXPERIMENTS</p>
-				<h1 id="home-title">{siteConfig.title}</h1>
-				<p class="description">{description}</p>
-				<p class="hint" aria-hidden="true">按住并拖动，让光流动</p>
+<StudioLayout description="LaoJun 的技术笔记与数字实验。研究 AI Agent，做 WebGL 交互，也写足球与电影。">
+	<HomeStage>
+		<div class="intro enter">
+			<p class="eyebrow">DEVELOPER &amp; AI EXPLORER</p>
+			<h1>{siteConfig.title}<span>.</span></h1>
+			<h2>{siteConfig.subtitle}</h2>
+			<p class="bio">写代码，研究 AI Agent，也聊足球和电影。</p>
+			<div class="actions">
+				<a class="button primary" href={url("/projects/")}>浏览作品 <span aria-hidden="true">↗</span></a>
+				<a class="button" href={url("/lab/")}>
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true">
+						<path d="M9 3h6m-5 0v7L4 19q-1 2 2 2h12q3 0 2-2l-6-9V3M8 14h8"/>
+					</svg>
+					进入实验室
+				</a>
 			</div>
-		</main>
-		<footer class="footer">
-			<nav class="entries" aria-label="站点导航">
-				{links.map(({ label, href, icon }) => (
-					<a class="entry" href={href} data-no-swup>
-						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
-							stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-							<path d={icon} />
-						</svg>
-						{label}
-					</a>
-				))}
-			</nav>
-			<p class="signature">&copy; {year} {siteConfig.title}</p>
-		</footer>
-	</body>
-</html>
-
-<script>
-	import { createLandingFluid } from "../scripts/landing-fluid";
-
-	const canvas = document.querySelector<HTMLCanvasElement>("[data-ink]");
-	const surface = document.querySelector<HTMLElement>("[data-ink-surface]");
-	if (canvas && surface) {
-		const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
-		let engine: ReturnType<typeof createLandingFluid>;
-		let attempted = false;
-
-		const syncMotion = () => {
-			if (!attempted && !preference.matches) {
-				attempted = true;
-				engine = createLandingFluid(canvas, surface);
-			}
-			const enabled = Boolean(engine) && !preference.matches;
-			document.body.toggleAttribute("data-ink-ready", enabled);
-			engine?.setPaused(!enabled || document.hidden);
-		};
-
-		preference.addEventListener("change", syncMotion);
-		document.addEventListener("visibilitychange", syncMotion);
-		window.addEventListener("pageshow", syncMotion);
-		window.addEventListener("pagehide", () => engine?.setPaused(true));
-		window.addEventListener("focus", syncMotion);
-		window.addEventListener("blur", () => engine?.setPaused(true));
-		canvas.addEventListener("webglcontextlost", () => {
-			engine?.setPaused(true);
-			engine = undefined;
-			document.body.removeAttribute("data-ink-ready");
-		});
-		syncMotion();
-	}
-</script>
+		</div>
+	</HomeStage>
+	<section class="wrap section" id="projects">
+		<div class="section-head">
+			<h2>精选作品 <span class="meta">SELECTED PROJECTS</span></h2>
+			<a class="more" href={url("/projects/")}>全部作品 <span>→</span></a>
+		</div>
+		<ProjectGrid />
+	</section>
+	<section class="wrap section notes">
+		<div class="section-head">
+			<h2>最新文章 <span class="meta">LATEST NOTES</span></h2>
+			<a class="more" href={url("/blog/")}>全部文章 <span>→</span></a>
+		</div>
+		{posts.map(({ data, slug }) => (
+			<a class="note" href={getPostUrlBySlug(slug)}>
+				<time datetime={data.published.toISOString()}>{stamp.format(data.published).replaceAll("/", ".")}</time>
+				<h3>{data.title}</h3>
+				<span>{data.category}</span>
+				<Icon name="material-symbols:arrow-outward-rounded" />
+			</a>
+		))}
+	</section>
+</StudioLayout>
 
 <style>
-	html {
-		color-scheme: dark;
-		background: #061013;
+	.intro { text-align: center; text-shadow: 0 2px 20px #050b13; user-select: none; }
+	.intro .eyebrow, .intro .actions { justify-content: center; }
+	.intro .eyebrow { color: #cdfcf0; }
+	.intro .eyebrow::after { content: ""; width: 28px; height: 2px; background: currentColor; }
+	.intro h1 {
+		font-size: clamp(86px, 13vw, 176px); font-weight: 750; line-height: 1.04;
+		margin: 12px 0 20px -.049em; letter-spacing: -.065em;
 	}
-
-	.portal {
-		--paper: #effbf7;
-		--secondary: #acbdbb;
-		position: relative;
-		isolation: isolate;
-		display: grid;
-		grid-template-rows: 1fr auto;
-		min-height: 100vh;
-		min-height: 100svh;
-		margin: 0;
-		color: var(--paper);
-		font-family: "Avenir Next", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-		background:
-			radial-gradient(ellipse at 28% 29%, #163332 0%, transparent 49%),
-			radial-gradient(ellipse at 78% 56%, #192a3b 0%, transparent 53%),
-			linear-gradient(155deg, #0b181a, #050a0d 76%);
+	.intro h1 span { color: var(--mint); }
+	.intro h2 { font-weight: 620; font-size: clamp(24px, 2.3vw, 34px); line-height: 1.4; letter-spacing: .055em; }
+	.intro .bio { color: #d6e1e7; font-size: clamp(15px, 1.25vw, 18px); margin-top: 12px; }
+	.intro .actions { margin-top: 34px; text-shadow: none; }
+	.primary span { font-weight: 500; font-size: 21px; line-height: 1; }
+	.note {
+		display: grid; grid-template-columns: 135px 1fr auto auto; gap: 25px; align-items: center;
+		border-top: 1px solid var(--line); padding: 25px 0; color: var(--quiet); font-size: 14px;
 	}
-
-	.ink {
-		position: fixed;
-		inset: 0;
-		width: 100%;
-		height: 100%;
-		pointer-events: none;
-		opacity: 0;
-		transition: opacity 650ms ease;
+	.note time { font: 13px var(--mono); }
+	.note h3 { color: var(--ink); font-weight: 550; font-size: clamp(17px,1.55vw,22px); line-height: 1.55; }
+	.note:hover, .note:hover h3 { color: var(--mint); }
+	.note svg { font-size: 21px; }
+	@media (max-width: 710px) {
+		.intro .eyebrow { gap: 9px; }
+		.intro h1 { font-size: clamp(72px, 21vw, 108px); margin: 8px 0 17px -.035em; }
+		.intro .actions { margin-top: 24px; gap: 10px; }
+		.intro .bio { margin-top: 7px; }
+		.note { grid-template-columns: auto 1fr 20px; gap: 5px 16px; padding-block: 18px; }
+		.note h3 { grid-area: 2 / 1 / 3 / 3; }
+		.note svg { grid-area: 2 / 3; }
 	}
-
-	.portal[data-ink-ready] .ink {
-		opacity: 1;
+	@media (max-height: 34rem) {
+		.intro .eyebrow, .intro .bio { display: none; }
+		.intro h1 { font-size: 4.25rem; margin: 0; }
+		.intro h2 { font-size: 20px; }
+		.intro .actions { margin-top: 12px; }
 	}
-
-	.stage,
-	.footer {
-		position: relative;
-	}
-
-	.stage {
-		display: grid;
-		place-items: center;
-		min-height: 23rem;
-		padding: clamp(3.5rem, 12vh, 8rem) 1.25rem 3.75rem;
-		text-align: center;
-		cursor: default;
-		-webkit-user-select: none;
-		user-select: none;
-	}
-
-	.portal[data-ink-ready] .stage {
-		touch-action: pinch-zoom;
-	}
-
-	.intro {
-		position: relative;
-		margin-top: -5vh;
-		animation: arrive 650ms ease-out both;
-	}
-
-	.kicker {
-		display: flex;
-		justify-content: center;
-		align-items: center;
-		gap: 0.6rem;
-		margin: 0;
-		color: #b6cbc6;
-		font: 500 0.875rem / 1.5 "Cascadia Mono", Consolas, monospace;
-		letter-spacing: 0.18em;
-	}
-
-	.kicker span {
-		width: 1.25rem;
-		height: 1px;
-		background: #82d9c8;
-	}
-
-	h1 {
-		margin: 0.07em 0 0;
-		color: var(--paper);
-		font-family: "Trebuchet MS", "Avenir Next", sans-serif;
-		font-size: clamp(4.75rem, 14.2vw, 11rem);
-		font-weight: 700;
-		line-height: 1.08;
-		letter-spacing: -0.065em;
-	}
-
-	@supports (background-clip: text) {
-		h1 {
-			background: linear-gradient(115deg, #f4fff9 26%, #94e3d0 49%, #f4fff9 72%);
-			background-size: 220% 100%;
-			background-clip: text;
-			color: transparent;
-			animation: shimmer 13s ease-in-out infinite alternate;
-		}
-	}
-
-	.description {
-		margin: 1.3rem 0 0;
-		color: #d3e1de;
-		font-size: clamp(1rem, 1.6vw, 1.2rem);
-		line-height: 1.8;
-		text-wrap: balance;
-		text-shadow: 0 1px 14px #071113;
-	}
-
-	.hint {
-		position: absolute;
-		inset-inline: 0;
-		margin: 0.85rem 0 0;
-		color: var(--secondary);
-		font-size: 0.875rem;
-		visibility: hidden;
-		text-shadow: 0 1px 8px #071113;
-	}
-
-	.portal[data-ink-ready] .hint {
-		visibility: visible;
-	}
-
-	.footer {
-		padding: 0 1.25rem max(1.45rem, env(safe-area-inset-bottom));
-		text-align: center;
-	}
-
-	.entries {
-		display: flex;
-		flex-wrap: wrap;
-		justify-content: center;
-		gap: 0.65rem;
-	}
-
-	.entry {
-		display: inline-flex;
-		min-height: 2.75rem;
-		align-items: center;
-		justify-content: center;
-		gap: 0.5rem;
-		padding: 0.5rem 1rem;
-		border: 1px solid #d4fff936;
-		border-radius: 999px;
-		background: #152325a8;
-		backdrop-filter: blur(8px);
-		color: var(--paper);
-		font-size: 0.875rem;
-		text-decoration: none;
-		transition: transform 180ms ease, background-color 180ms ease, border-color 180ms ease;
-	}
-
-	.entry:hover,
-	.entry:focus-visible {
-		transform: translateY(-2px);
-		border-color: #91dcca;
-		background: #23413f;
-	}
-
-	.entry:focus-visible {
-		outline: 2px solid #baf7e7;
-		outline-offset: 3px;
-	}
-
-	.entry svg {
-		width: 1.125rem;
-		height: 1.125rem;
-		flex: none;
-		color: #a4dfd4;
-	}
-
-	.signature {
-		max-width: 26rem;
-		margin: 1.25rem auto 0;
-		padding-top: 0.8rem;
-		border-top: 1px solid #b7e1d82b;
-		color: var(--secondary);
-		font-size: 0.8125rem;
-	}
-
-	@keyframes arrive {
-		from { opacity: 0; transform: translateY(0.65rem); }
-		to { opacity: 1; transform: translateY(0); }
-	}
-
-	@keyframes shimmer {
-		to { background-position: 100% 0; }
-	}
-
-	@media (max-width: 36rem) {
-		.entries {
-			display: grid;
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-			max-width: 19rem;
-			margin-inline: auto;
-		}
-
-		.entry:last-child:nth-child(odd) {
-			grid-column: 1 / -1;
-			justify-self: center;
-		}
-	}
-
-	@media (max-height: 30rem) {
-		.stage {
-			min-height: 18rem;
-			padding-block: 2.5rem 3.5rem;
-		}
-
-		.portal[data-ink-ready] .stage {
-			touch-action: auto;
-		}
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.intro, h1 { animation: none; }
-		.ink, .entry { transition: none; }
-		.entry:hover, .entry:focus-visible { transform: none; }
+	@media (max-width: 370px) {
+		.intro .button { padding-inline: 12px; gap: 7px; }
+		.intro .bio { font-size: 14px; }
 	}
 </style>

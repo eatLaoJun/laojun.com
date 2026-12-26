@@ -1,0 +1,50 @@
+---
+import type { GetStaticPaths } from "astro";
+import StudioLayout from "../../layouts/StudioLayout.astro";
+import ProjectArt from "../../components/ProjectArt.astro";
+import { projects } from "../../data/projects";
+import { github } from "../../config";
+import { url } from "../../utils/url-utils";
+
+export const getStaticPaths = (() => projects.map((project) => ({
+	params: { id: project.id }, props: { project },
+}))) satisfies GetStaticPaths;
+const { project } = Astro.props;
+const repo = github + "/laojun.com" + (project.source ? "/tree/main/" + project.source : "");
+---
+<StudioLayout title={project.title} description={project.summary}>
+	<article class="wrap">
+		<header class="case-head">
+			<div class="enter">
+				<a class="meta" href={url("/projects/")}>← 全部作品</a>
+				<h1>{project.title}</h1>
+				<p class="lede">{project.summary}</p>
+				<p class="stack">{project.stack.join(" / ")}</p>
+				<div class="actions">
+					<a class="button primary" href={url(project.demo)} data-no-swup>{project.action} ↗</a>
+					<a class="button" href={repo} target="_blank" rel="noopener noreferrer">项目源码 ↗</a>
+				</div>
+			</div>
+			<ProjectArt id={project.id} />
+		</header>
+		<div class="story">
+			{project.sections.map(([heading, text], i) => (
+				<section><div class="meta">0{i+1}</div><div><h2>{heading}</h2><p>{text}</p></div></section>
+			))}
+			<aside>{project.note}</aside>
+		</div>
+	</article>
+</StudioLayout>
+<style>
+	.case-head { display: grid; grid-template-columns: 1fr 44%; align-items: center; gap: 7%; padding-block: clamp(42px,6vw,90px); border-bottom: 1px solid var(--line); }
+	.case-head h1 { font-size: clamp(38px,4.7vw,62px); line-height: 1.1; margin: 25px 0 18px; letter-spacing: -.05em; }
+	.case-head .meta:hover, .story .meta { color: var(--mint); }
+	.case-head .stack { margin: 18px 0 30px; color: var(--quiet); font: 13px/1.7 var(--mono); }
+	.story { max-width: 780px; margin: 0 auto; padding-block: 52px 84px; }
+	.story section { display: grid; grid-template-columns: 36px 1fr; gap: 12px; margin-bottom: 35px; }
+	.story .meta { padding-top: 9px; }
+	.story h2 { font-size: 23px; margin-bottom: 6px; }
+	.story p, aside { color: var(--copy); line-height: 2; }
+	aside { padding: 14px 22px; border-left: 2px solid var(--mint); background: #6bf5ce0b; font-size: 14px; }
+	@media(max-width:740px) { .case-head { grid-template-columns: 1fr; gap: 34px; } }
+</style>

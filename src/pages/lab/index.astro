@@ -1,0 +1,40 @@
+---
+import StudioLayout from "../../layouts/StudioLayout.astro";
+import OrbitPrint from "../../components/OrbitPrint.astro";
+import { url } from "../../utils/url-utils";
+---
+<StudioLayout title="实验室" description="在浏览器里动手试一试 WebGL 流体模拟与参数化绘图。">
+	<div class="wrap">
+		<header class="page-intro enter">
+			<p class="eyebrow">INTERACTIVE LAB</p>
+			<h1>实验室</h1>
+			<p>用鼠标搅动光流，或者调几组数字画一张海报。两个实验都在浏览器里运行。</p>
+		</header>
+		<div class="experiments">
+			<a href={url("/lab/fluid/")}>
+				<div class="visual"><img src={url("/current.webp")} alt="" width="1800" height="1360" /></div>
+				<div class="title"><span class="meta">01 / WEBGL</span><span>进入实验 ↗</span></div>
+				<h2>光流画布</h2>
+				<p>拖动鼠标或手指，观察颜料相遇、卷起、消散。</p>
+			</a>
+			<a href={url("/lab/plotter/")}>
+				<div class="visual"><OrbitPrint /></div>
+				<div class="title"><span class="meta">02 / SVG</span><span>进入实验 ↗</span></div>
+				<h2>轨迹绘图仪</h2>
+				<p>看曲线随相位流动，定格一个瞬间，或导出循环动画。</p>
+			</a>
+		</div>
+	</div>
+</StudioLayout>
+<style>
+	.experiments { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(30px,4vw,60px); padding-bottom: 90px; }
+	.visual { overflow: hidden; border-radius: 14px; aspect-ratio: 1.66; background: #091721; }
+	.visual img { width: 100%; height: 100%; object-fit: cover; mix-blend-mode: screen; }
+	.visual :global(svg), .visual img { transition: transform .55s; }
+	a:hover .visual :global(svg), a:hover img { transform: scale(1.06); }
+	.title { display: flex; align-items: center; justify-content: space-between; margin: 23px 0 8px; color: var(--mint); font-size: 14px; }
+	a:hover h2 { color: var(--mint); }
+	.experiments h2 { font-size: 27px; }
+	.experiments p { margin-top: 6px; color: var(--copy); }
+	@media(max-width: 710px) { .experiments { grid-template-columns: 1fr; gap: 46px; } }
+</style>

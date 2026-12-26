@@ -1,0 +1,76 @@
+---
+import { url } from "../utils/url-utils";
+interface Props { playground?: boolean }
+const { playground = false } = Astro.props;
+---
+<section class:list={["fluid-stage", { playground }]} data-ink-surface aria-label="WebGL 交互光流">
+	<div class="atmosphere" aria-hidden="true">
+		<img src={url("/current.webp")} alt="" width="1800" height="1360" fetchpriority="high" />
+	</div>
+	<canvas data-ink aria-hidden="true"></canvas>
+	<div class="wrap fluid-inner">
+		<slot />
+		<div class="fluid-controls">
+			<svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4 3 17 10l-6 1-3 6z" stroke-linejoin="round"/></svg>
+			<span data-hint>按住拖动，搅动光流</span>
+			<button type="button" data-remix title="随机扰动" aria-label="随机扰动">
+				<svg viewBox="0 0 24 24"><path d="M3 6h2c6 0 6 12 13 12h3m-3-3 3 3-3 3M3 18h2q3 0 5-4m4-5q1.7-3 4-3h3m-3-3 3 3-3 3"/></svg>
+			</button>
+			<button type="button" data-play aria-label="暂停流体">
+				<svg viewBox="0 0 24 24"><path class="pause" d="M8 5v14M16 5v14" stroke-width="3"/><path class="play" d="M7 4v16l12-8z"/></svg>
+			</button>
+		</div>
+	</div>
+</section>
+<script>
+	import { mountFluid } from "../scripts/landing-fluid";
+	document.querySelectorAll<HTMLElement>("[data-ink-surface]").forEach(mountFluid);
+</script>
+<style>
+	.fluid-stage {
+		position: relative; isolation: isolate; overflow: hidden; user-select: none; touch-action: pan-y pinch-zoom;
+		background: radial-gradient(ellipse at 70% 50%, #0d2029 0%, transparent 58%);
+	}
+	.fluid-inner { position: relative; min-height: clamp(536px, 44vw, 670px); display: flex; align-items: center; }
+	.atmosphere, canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; mix-blend-mode: screen; }
+	.atmosphere { width: min(1180px, 86%); margin-inline: auto; }
+	.atmosphere img {
+		position: absolute; height: auto; width: 70%; top: 50%; right: -5%; transform: translateY(-50%);
+		animation: breathe 14s alternate infinite ease-in-out; mask-image: radial-gradient(ellipse, #000 59%, transparent 74%);
+	}
+	canvas { opacity: 0; transition: opacity .45s; mask-image: linear-gradient(90deg,#0002,#000 60%),linear-gradient(0deg,transparent,#000 17%,#000 80%,transparent); mask-composite: intersect; }
+	[data-ready] canvas { opacity: .26; }
+	[data-ready][data-drawn] canvas { opacity: .94; }
+	.fluid-controls { display: flex; gap: 9px; align-items: center; position: absolute; bottom: 30px; right: 0; font-size: 13px; color: #acc1ce; }
+	.fluid-controls > svg { color: var(--mint); }
+	.fluid-controls span { margin-right: 8px; text-shadow: 0 1px 5px #000; }
+	.fluid-controls button {
+		background: #0d1822a6; border-radius: 50%; border: 1px solid #ffffff32; width: 34px; height: 34px; padding: 8px;
+	}
+	button svg { display: block; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+	.fluid-controls button:hover { color: var(--mint); border-color: currentColor; }
+	.fluid-controls button:disabled { opacity: .45; cursor: default; }
+	.play, [data-paused] .pause { display: none; }
+	[data-paused] .play { display: block; }
+	.fluid-stage:not([data-running]) img { animation-play-state: paused; }
+	.playground { background: #05090b; border: 1px solid var(--line); border-radius: 16px; touch-action: pinch-zoom; }
+	.playground .fluid-inner { width: calc(100% - 40px); min-height: clamp(350px, 57vh, 660px); pointer-events: none; }
+	.playground .fluid-controls { bottom: 16px; pointer-events: auto; background: #050b11ca; padding: 6px 7px 6px 15px; border-radius: 50px; }
+	.playground .atmosphere img { right: 50%; transform: translate(50%,-50%); animation: none; }
+	.playground[data-ready] canvas { opacity: 1; mask: none; }
+	.playground[data-ready] .atmosphere { display: none; }
+	@keyframes breathe {
+		from { transform: translate(0,-50%) scale(.986) rotate(-2deg); }
+		to { transform: translate(-2%,-49%) scale(1.04) rotate(3deg); }
+	}
+	@media(max-width: 850px) { .atmosphere { width: 98%; right: -9%; } }
+	@media(max-width: 710px) {
+		.fluid-inner { min-height: 0; flex-direction: column; align-items: stretch; padding: 50px 0 min(82vw, 408px); }
+		.atmosphere { width: min(112vw,580px); height: min(78vw,380px); inset: auto auto 23px 50%; transform: translateX(-50%); }
+		.atmosphere img { width: 100%; right: 3%; }
+		.fluid-controls { bottom: 15px; font-size: 12px; }
+		canvas { mask-image: linear-gradient(0deg,transparent,#000 15%,#000 46%,#0002 75%,transparent); }
+		.playground .fluid-inner { padding: 0; }
+		.playground canvas { mask: none; }
+	}
+</style>

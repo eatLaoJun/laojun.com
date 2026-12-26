@@ -5,7 +5,6 @@ import type {
 	ProfileConfig,
 	SiteConfig,
 } from "./types/config";
-import { LinkPreset } from "./types/config";
 
 export const siteConfig: SiteConfig = {
 	title: "LaoJun",
@@ -39,28 +38,28 @@ export const siteConfig: SiteConfig = {
 	],
 };
 
+export const siteLinks = [
+	{ name: "首页", url: "/", standalone: true },
+	{ name: "文章", url: "/blog/" },
+	{ name: "实验室", url: "/lab/", standalone: true },
+	{ name: "作品", url: "/projects/", standalone: true },
+	{ name: "归档", url: "/archive/" },
+	{ name: "关于", url: "/about/" },
+];
+export const github = "https://github.com/eatLaoJun";
 export const navBarConfig: NavBarConfig = {
-	links: [
-		{ name: "博客", url: "/blog/" },
-		LinkPreset.Archive,
-		LinkPreset.About,
-		{
-			name: "GitHub",
-			url: "https://github.com/eatLaoJun",
-			external: true, // Show an external link icon and will open in a new tab
-		},
-	],
+	links: [...siteLinks, { name: "GitHub", url: github, external: true }],
 };
 
 export const profileConfig: ProfileConfig = {
 	avatar: "assets/images/ronaldo-avatar.webp",
 	name: siteConfig.title,
-	bio: "技术笔记、Agent 实验与空间设计",
+	bio: "写技术笔记，做交互实验，也聊足球和电影。",
 	links: [
 		{
 			name: "GitHub",
 			icon: "fa6-brands:github",
-			url: "https://github.com/eatLaoJun",
+			url: github,
 		},
 	],
 };

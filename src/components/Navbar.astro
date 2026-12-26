@@ -1,7 +1,6 @@
 ---
 import { Icon } from "astro-icon/components";
-import { navBarConfig } from "../config";
-import { LinkPresets } from "../constants/link-presets";
+import { github, siteLinks } from "../config";
 import { pathsEqual, url } from "../utils/url-utils";
 import Search from "./Search.svelte";
 
@@ -10,25 +9,22 @@ interface Props {
 }
 
 const { currentSection } = Astro.props;
-const links = navBarConfig.links.map((item) =>
-	typeof item === "number" ? LinkPresets[item] : item,
-);
 ---
 
 <header id="navbar" class="sport-navbar">
 	<a href={url("/")} data-no-swup class="sport-mark" aria-label="LaoJun 首页">LJ.</a>
 	<nav aria-label="站点导航" class="sport-nav">
-		{links.map(({ name, url: link, external }) => {
-			const href = external ? link : url(link);
+		{siteLinks.map(({ name, url: link, standalone }) => {
+			const href = url(link);
 			return <a href={href}
-				data-sport-nav={external ? undefined : href}
-				aria-current={!external && pathsEqual(href, currentSection) ? "page" : undefined}
-				target={external ? "_blank" : undefined}
-				rel={external ? "noopener noreferrer" : undefined}
+				data-no-swup={standalone || undefined}
+				data-sport-nav={href}
+				aria-current={pathsEqual(href, currentSection) ? "page" : undefined}
 			>{name}</a>;
 		})}
 	</nav>
 	<div class="sport-tools">
+		<a class="sport-github" href={github} aria-label="GitHub" target="_blank" rel="noopener noreferrer"><Icon name="fa6-brands:github" /></a>
 		<div class="sport-search"><Search client:only="svelte" /></div>
 		<button id="sport-theme-switch" type="button" aria-label="切换到浅色模式" title="切换到浅色模式" hidden>
 			<span class="theme-to-light" aria-hidden="true">
@@ -132,6 +128,13 @@ const links = navBarConfig.links.map((item) =>
 			display: inline;
 			font-size: .8125rem;
 		}
+	}
+	.sport-github { padding: .5rem; font-size: 1.2rem; }
+	.sport-github:hover { color: var(--sport-accent); }
+	@media (max-width: 61rem) {
+		.sport-navbar { flex-wrap: wrap; gap: 0; padding-top: .5rem; }
+		.sport-nav { order: 3; width: 100%; justify-content: space-between; }
+		.sport-nav a[aria-current="page"] { box-shadow: inset 0 -2px var(--sport-accent); }
 	}
 	@media (max-width: 24rem) {
 		.sport-navbar {

@@ -1,0 +1,171 @@
+---
+const scenes = [
+	{ id: "gradient-ascii", title: "Gradient ASCII", hint: "划过打乱字符，点击扩散" },
+	{ id: "antigravity", title: "Antigravity", hint: "划过牵引粒子，点击激起波纹" },
+	{ id: "glowing-ridges", title: "Glowing Ridges", hint: "划过改变光泽，按住变色" },
+	{ id: "fluid", title: "WebGL Fluid", hint: "按住拖动，搅动光流" },
+];
+---
+<section data-home-stage aria-label="首页交互背景">
+	<div class="scene" aria-hidden="true">
+		<div class="art" data-swatch={scenes[0].id}></div>
+	</div>
+	<div class="wrap stage-inner">
+		<slot />
+	</div>
+	<div class="wrap stage-footer">
+		<a class="browse" href="#projects">
+			<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16m-7-7 7 7 7-7"/></svg>
+			向下浏览
+		</a>
+		<div class="controls" hidden>
+			<span class="hint" aria-live="polite"></span>
+			<details>
+				<summary title="切换背景">
+					<span class="art" data-swatch={scenes[0].id} aria-hidden="true"></span>
+					切换背景
+					<svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 12 5-5 5 5"/></svg>
+				</summary>
+				<div class="picker" role="group" aria-label="选择首页背景">
+					{scenes.map(({ id, title, hint }) => (
+						<button type="button" data-scene={id} data-hint={hint} aria-pressed="false">
+							<span class="art" data-swatch={id} aria-hidden="true"></span>
+							{title}
+						</button>
+					))}
+				</div>
+			</details>
+			<button class="icon" type="button" data-remix hidden title="随机扰动" aria-label="随机扰动">
+				<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h2c6 0 6 12 13 12h3m-3-3 3 3-3 3M3 18h2q3 0 5-4m4-5q1.7-3 4-3h3m-3-3 3 3-3 3"/></svg>
+			</button>
+			<button class="icon" type="button" data-play aria-label="暂停背景动画">
+				<svg viewBox="0 0 24 24" aria-hidden="true">
+					<path class="pause" d="M8 5v14M16 5v14" stroke-width="3"/>
+					<path class="play" d="M7 4v16l12-8z"/>
+				</svg>
+			</button>
+		</div>
+	</div>
+</section>
+
+<script>
+	import { mountHomeStage } from "../scripts/landing/home-stage";
+	document.querySelectorAll<HTMLElement>("[data-home-stage]").forEach(mountHomeStage);
+</script>
+
+<style>
+	section {
+		position: relative;
+		isolation: isolate;
+		display: grid;
+		grid-template-rows: 1fr auto;
+		min-height: 100vh;
+		min-height: 100dvh;
+		padding-top: calc(80px + env(safe-area-inset-top));
+	}
+	.stage-inner {
+		position: relative; display: grid; place-items: center;
+		padding-block: 2.25rem; pointer-events: none;
+	}
+	.stage-inner :global(a) { pointer-events: auto; }
+	.scene, .scene > .art, .scene :global(canvas), .scene::after {
+		position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
+	}
+	.scene :global(canvas[data-running]) { pointer-events: auto; touch-action: pan-y pinch-zoom; }
+	.scene > [data-swatch="fluid"] + :global(canvas[data-running]) { touch-action: pinch-zoom; }
+	.scene :global(canvas) { animation: fade-in .45s ease-out; }
+	.scene > .art { display: none; }
+	[data-fallback] .scene > .art { display: block; }
+	.scene::after {
+		content: "";
+		background: linear-gradient(to bottom, #030912df, transparent 22%, transparent 78%, var(--ground)),
+			radial-gradient(ellipse 45% 46% at center, #020812a6, transparent);
+	}
+	.stage-footer {
+		position: relative; display: flex; align-items: center; justify-content: space-between;
+		padding: 16px 0 max(24px, env(safe-area-inset-bottom));
+		gap: 8px; font-size: 13px; color: var(--copy); user-select: none;
+	}
+	.browse { display: flex; align-items: center; gap: 8px; min-height: 44px; white-space: nowrap; }
+	.browse svg { color: var(--mint); }
+	.browse:hover { color: var(--mint); }
+	.controls:not([hidden]) {
+		position: relative; display: flex; align-items: center; gap: 9px; color: var(--ink);
+	}
+	.hint { color: #d2e1e7; text-shadow: 0 1px 5px #000; margin-right: 7px; }
+	summary, .icon {
+		border: 1px solid #ffffff38; border-radius: 30px; height: 40px;
+		background: #09121bd9; backdrop-filter: blur(12px); cursor: pointer;
+	}
+	summary {
+		display: flex; align-items: center; gap: 9px; list-style: none;
+		padding: 0 12px 0 9px; white-space: nowrap;
+	}
+	summary::-webkit-details-marker { display: none; }
+	summary .art { width: 22px; height: 22px; border-radius: 50%; box-shadow: inset 0 0 0 1px #ffffff40; }
+	summary svg { width: 14px; transition: transform .2s; }
+	details[open] summary svg { transform: rotate(180deg); }
+	.icon { width: 40px; padding: 10px; }
+	svg { display: block; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+	.icon:hover, summary:hover, details[open] summary { border-color: var(--mint); color: var(--mint); }
+	.icon:disabled { opacity: .45; cursor: default; }
+	.play, [data-paused] .pause { display: none; }
+	[data-paused] .play { display: block; }
+	.picker {
+		position: absolute; right: 0; bottom: calc(100% + 12px); z-index: 1;
+		display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+		width: min(334px, 100vw - 40px); padding: 10px;
+		background: #0a1119f5; backdrop-filter: blur(18px);
+		border: 1px solid #ffffff30; border-radius: 16px; box-shadow: 0 12px 42px #0006;
+		animation: fade-in .18s ease-out;
+	}
+	.picker button {
+		position: relative; padding: 5px 5px 7px; min-width: 0; color: var(--copy);
+		background: #ffffff06; border: 1px solid var(--line); border-radius: 10px;
+		font: 500 12px/1.5 var(--mono);
+	}
+	.picker button:hover { border-color: #ffffff80; color: var(--ink); }
+	.picker button[aria-pressed="true"] { border-color: var(--mint); color: var(--mint); background: #72f5ce0d; }
+	.picker button[aria-pressed="true"]::after {
+		content: ""; position: absolute; right: 13px; top: 11px; width: 5px; height: 10px;
+		border: solid white; border-width: 0 2px 2px 0; transform: rotate(45deg); filter: drop-shadow(0 1px 2px black);
+	}
+	.picker .art { display: block; height: 58px; margin-bottom: 6px; border-radius: 6px; }
+	[data-swatch="gradient-ascii"] {
+		background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='35' height='23'%3E%3Ctext fill='white' opacity='.58' font-family='monospace' font-size='9' y='8'%3Ex0 +X%3C/text%3E%3Ctext fill='white' opacity='.45' font-family='monospace' font-size='9' y='19'%3E= xS+0%3C/text%3E%3C/svg%3E"),
+			radial-gradient(ellipse 84% 96% at 54% 110%, #050b20 35%, #1e44dc 63%, #a7dafa 83%, #1d6fd0);
+	}
+	[data-swatch="antigravity"] {
+		background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='43' height='29' stroke-width='2' stroke-linecap='round'%3E%3Cpath stroke='%233767ff' d='M2 7l4 1M23 18l1 4M38 3l-3 5'/%3E%3Cpath stroke='%23ff594c' d='M11 23l3-4M20 2l-4 3M34 24l5-1'/%3E%3Cpath stroke='%23ffd030' d='M5 15l2 3M18 11l4-2M32 13l4 3'/%3E%3C/svg%3E") #080d16;
+	}
+	[data-swatch="glowing-ridges"] {
+		background: repeating-radial-gradient(ellipse 145% 130% at 100% 130%, #060918 5%, #b02f85 11%, #ff8b58 12%, #121828 18%, #13bcd9 23%, #070c14 25%);
+	}
+	[data-swatch="fluid"] { background:
+		radial-gradient(ellipse at 33% 18%, #30d9e9, transparent 33%),
+		radial-gradient(ellipse at 64% 77%, #167fff, transparent 37%),
+		radial-gradient(ellipse at 75% 44%, #49fdbe, transparent 22%), #030c13; }
+	@keyframes fade-in { from { opacity: 0; } }
+	@media (max-width: 710px) {
+		section { padding-top: calc(100px + env(safe-area-inset-top)); }
+		.stage-inner { padding-block: 28px; }
+		.stage-footer { font-size: 12px; padding-bottom: max(16px, env(safe-area-inset-bottom)); }
+		.controls:not([hidden]) { gap: 6px; position: static; }
+		.hint { position: absolute; bottom: 100%; right: 0; margin: 0; }
+		.picker { width: min(334px, 100%); bottom: calc(100% + 24px); }
+		.picker button { font-size: 11px; }
+		.picker .art { height: 50px; }
+		.scene::after {
+			background: linear-gradient(to bottom, #030912ed, transparent 28%, transparent 74%, var(--ground)),
+				radial-gradient(ellipse 78% 38% at center, #020812d9, transparent);
+		}
+	}
+	@media (max-width: 365px) {
+		.browse { font-size: 0; gap: 0; width: 38px; }
+	}
+	@media (max-height: 34rem) {
+		.scene > [data-swatch="fluid"] + :global(canvas[data-running]) { touch-action: pan-y pinch-zoom; }
+		.picker { max-height: calc(100dvh - 120px); overflow-y: auto; }
+		.stage-inner { padding-block: 12px; }
+	}
+</style>

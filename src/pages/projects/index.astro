@@ -1,0 +1,39 @@
+---
+import StudioLayout from "../../layouts/StudioLayout.astro";
+import ProjectArt from "../../components/ProjectArt.astro";
+import { projects } from "../../data/projects";
+import { url } from "../../utils/url-utils";
+---
+<StudioLayout title="作品" description="LaoJun 的项目作品集，从 AI 空间设计原型到浏览器中的生成图形。">
+	<div class="wrap">
+		<header class="page-intro enter">
+			<p class="eyebrow">PROJECTS</p>
+			<h1>作品集</h1>
+			<p>从做过的项目里，挑一些值得打开看看的。每个项目都附上实现思路和代码入口。</p>
+		</header>
+		{projects.map((p, i) => (
+			<article class="case">
+				<a href={url("/projects/" + p.id + "/")} aria-label={"查看 " + p.title}><ProjectArt id={p.id} /></a>
+				<div class="details">
+					<p class="meta">0{i + 1} &nbsp; / &nbsp; {p.type}</p>
+					<h2><a href={url("/projects/" + p.id + "/")}>{p.title}</a></h2>
+					<p>{p.summary}</p>
+					<p class="tech">{p.stack.join(" · ")}</p>
+					<div class="actions">
+						<a class="button" href={url("/projects/" + p.id + "/")}>项目详情 <span>→</span></a>
+						<a class="more" href={url(p.demo)} data-no-swup>{p.action} ↗</a>
+					</div>
+				</div>
+			</article>
+		))}
+	</div>
+</StudioLayout>
+<style>
+	.case { display: grid; grid-template-columns: minmax(0, .94fr) 1fr; align-items: center; gap: 7%; padding-block: clamp(36px, 5vw, 74px); border-top: 1px solid var(--line); }
+	.case h2 { font-size: clamp(25px, 3vw, 40px); letter-spacing: -.04em; margin: 12px 0; line-height: 1.22; }
+	.case h2 a:hover, .details .meta { color: var(--mint); }
+	.details p { color: var(--copy); }
+	.details .tech { margin-top: 15px; font: 13px/1.8 var(--mono); color: var(--quiet); }
+	.case .actions { margin-top: 26px; gap: 24px; }
+	@media(max-width: 720px) { .case { grid-template-columns: 1fr; gap: 22px; } }
+</style>

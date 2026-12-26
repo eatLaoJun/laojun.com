@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 260">
+<defs>
+ <linearGradient id="floor" x2=".8" y2="1"><stop stop-color="#bd8862"/><stop offset="1" stop-color="#f7dbac"/></linearGradient>
+ <linearGradient id="wall" x2="0" y2="1"><stop stop-color="#f3f1e5"/><stop offset="1" stop-color="#e1d5ba"/></linearGradient>
+ <pattern id="tiles" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="matrix(1 .45 -1 .45 0 0)"><path d="M0 0h22v22" stroke="white" stroke-opacity=".36" fill="none"/></pattern>
+ <filter id="shadow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+</defs>
+<path fill="url(#tiles)" d="M0 0h420v260H0z"/>
+<path fill="#31574d" opacity=".4" filter="url(#shadow)" d="M52 174 218 106 362 177 217 249z"/>
+<path fill="#99785f" d="M71 160v13l140 67v-13z"/><path fill="#725745" d="M211 227v13l139-67v-13z"/>
+<path fill="url(#floor)" d="M71 160 211 93 350 160 211 227Z"/>
+<path stroke="#ad7957" opacity=".4" d="m86 153 140 67m-123-75 139 67m-122-75 139 67m-123-75 139 67m-122-75 139 67m-122-75 139 67m-122-75 139 67"/>
+<path fill="url(#wall)" d="M71 160V78l140-66v81z"/>
+<path fill="#c7cbbc" d="M211 12v81l139 67V78z"/>
+<path fill="#fffbee" d="M65 75 211 6l145 69-6 4-139-66L71 79Z"/>
+<path fill="#aab3a2" d="M65 75v94l6 4V79z"/><path fill="#9a9c8e" d="M350 79v94l6-4V75z"/>
+<g transform="matrix(1 -.47 0 1 95 80)">
+ <rect width="68" height="49" fill="#b7c9bd"/><rect x="5" y="4" width="60" height="42" fill="#a7d9e6"/>
+ <path d="M6 42 47 4H30L6 26zm46 0 12-12V14L36 42" fill="#daf2ea"/>
+ <path d="M34 2v46M4 26h60M3 2h63v45H3z" stroke="#fffdf2" stroke-width="3" fill="none"/>
+ <path d="M-3 49h74v5H-3z" fill="#c5aa84"/><path d="M-3 47h74v3H-3z" fill="#fff"/>
+</g>
+<g transform="matrix(1 .47 0 1 254 49)">
+ <rect width="29" height="36" fill="#85563b"/><rect x="2" y="2" width="25" height="32" fill="#fffcf1"/>
+ <circle cx="16" cy="13" r="7" fill="#f9984f"/><path d="M4 28 13 15 24 30H4" fill="#517264"/>
+</g>
+<path d="M132 165 200 133 291 176 224 209z" fill="#d7f0dd"/><path d="M144 165 200 139 279 176 224 203Z" fill="none" stroke="#9ebeb0" stroke-width="2" stroke-dasharray="3 3"/>
+<g>
+ <path fill="#704932" d="M98 136v23l4 2v-23m84-34v23l4 2v-23m-66 45v24l5 2v-25z"/>
+ <path fill="#b47a4c" d="M92 132v6l34 17v-6z"/><path fill="#8a583b" d="M126 149v6l68-32v-6z"/>
+ <path fill="#f1c68b" d="M92 132 161 100 194 117 126 149z"/>
+ <path fill="#465150" d="m130 128 16-8 7 3-16 8z"/>
+ <path fill="#223836" d="m121 103 34-16v28l-34 16z"/><path fill="#59898d" d="m123 105 30-14v20l-30 14z"/>
+ <path fill="#f9f4da" d="m139 136 23-11 6 3-23 11z"/>
+ <path d="M166 146v21m-7 4 7-4 9 5m-9-5 6-3" stroke="#384d45" stroke-width="3" fill="none"/>
+ <path fill="#4d7064" d="m146 150 21-10 18 9-21 11z"/><path fill="#365446" d="m164 138 22-10v24l-22 11z"/>
+ <path fill="#76a292" d="m159 135 22-10 5 3-22 10v25l-5-3z"/>
+</g>
+<path d="M205 163 253 139 326 171 282 196Z" opacity=".28" filter="url(#shadow)"/>
+<path fill="#916843" d="M199 156 255 129 323 160 268 188v7l-69-32Z"/><path fill="#825635" d="M268 188v7l55-28v-7z"/>
+<path fill="#bd874f" d="M255 101v36l68 33v-37z"/><path fill="#e9b57e" d="m255 101 6-3 67 32-5 3z"/><path fill="#96603c" d="m323 133 5-3v37l-5 3z"/>
+<path fill="#faf6e7" d="M200 143 254 117 321 149 267 176z"/>
+<path fill="#e1dacc" d="M200 143v13l67 33v-13z"/><path fill="#c8c0aa" d="M267 176v13l54-27v-13z"/>
+<path fill="#528b80" d="M200 143 229 129 296 162 267 176v13l-67-33Z"/>
+<path fill="#92bdac" d="M200 143 229 129 296 162 267 176z"/>
+<path fill="#426c62" d="M267 176v13l29-14v-13Z"/>
+<path stroke="#f8edd6" stroke-width="4" d="m220 134 67 32"/>
+<path fill="#e2d7b8" d="m236 128 17-8 28 12v4l-16 8-29-13zm34 16 17-8 28 12v4l-16 8-29-13z"/>
+<path fill="white" d="m236 127 17-9 28 13-17 9zm34 16 17-9 28 13-17 9z"/>
+<path fill="#d08047" d="m200 109 4 17q10 6 19 0l3-17z"/><ellipse fill="#895739" cx="213" cy="109" rx="13" ry="5"/>
+<path fill="#356b46" d="M213 110q-30-20-24-32 22 3 24 32m1 0q-6-36 10-47 10 16-10 47"/>
+<path fill="#65985a" d="M214 110q12-33 25-25-3 18-25 25m-1 0q-18-25-10-40 13 5 10 40"/>
+</svg>

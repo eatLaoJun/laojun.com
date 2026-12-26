@@ -1,0 +1,17 @@
+---
+import { createOrbit, orbitDefaults } from "../utils/orbit";
+interface Props { interactive?: boolean }
+const { interactive = false } = Astro.props;
+const lines = createOrbit({ ...orbitDefaults, count: interactive ? orbitDefaults.count : 22 });
+---
+<svg viewBox="-180 -122 360 244" xmlns="http://www.w3.org/2000/svg" class="orbit-print" data-plot={interactive || undefined} role="img" aria-label="多层曲线叠成的渐变轨迹">
+	<rect x="-180" y="-122" width="360" height="244" fill="#160f21" />
+	<g fill="none" stroke-width=".58" stroke-linejoin="round" opacity=".95">
+		{lines.map(line => <path d={line.path(0)} stroke={line.stroke} />)}
+	</g>
+</svg>
+<script>
+	import { mountOrbit } from "../scripts/orbit-player";
+	document.querySelectorAll<SVGSVGElement>(".orbit-print").forEach(mountOrbit);
+</script>
+<style>.orbit-print { display: block; width: 100%; height: 100%; }</style>
